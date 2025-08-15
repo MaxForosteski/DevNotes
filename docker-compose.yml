@@ -1,0 +1,75 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: backend-dev-notes
+    command: >
+      sh -c "
+        dockerize -wait tcp://bd:5432 -timeout 300s&&
+        java org.springframework.boot.loader.launch.JarLauncher
+      "
+    ports:
+      - "8080:8080"
+    
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://bd:5432/DEVNOTES
+      - SPRING_DATASOURCE_USERNAME=DEVNOTES
+      - SPRING_DATASOURCE_PASSWORD=DEVNOTES
+    networks:
+      - network-dev-notes
+    depends_on:
+      - bd
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend-dev-notes
+    command: > 
+      sh -c "
+        dockerize -wait tcp://backend:8080 -timeout 300s&&
+        npm run dev -- --host
+      "
+    ports:
+      - "5173:5173"
+    networks:
+      - network-dev-notes
+    depends_on:
+      - backend
+
+  bd:
+    image: postgres:16-alpine
+    container_name: bd-dev-notes
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: DEVNOTES
+      POSTGRES_USER: DEVNOTES
+      POSTGRES_PASSWORD: DEVNOTES
+    ports:
+      - "5432:5432"
+    volumes:
+      - "postgres_data:/var/lib/postgresql/data"
+    networks:
+      - network-dev-notes
+    tty: true
+
+  nginx:
+    build: ./nginx
+    container_name: nginx-dev-notes
+    ports:
+      - "80:80"
+    command: >
+      sh -c "
+        dockerize -wait tcp://frontend:5173 -timeout 300s&&
+        nginx -g 'daemon off;'
+      "
+    networks:
+      - network-dev-notes
+    depends_on:
+      - frontend
+
+volumes:
+  postgres_data:
+
+networks:
+  network-dev-notes:
+    driver: bridge

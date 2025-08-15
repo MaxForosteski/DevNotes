@@ -1,0 +1,21 @@
+package com.devnotes.domain.model;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+@Data
+@AllArgsConstructor
+public class User {
+    private Long id;
+    private String name;
+    private String email;
+    private String password;
+
+    public boolean isNameValid(){
+        return !this.name.isBlank();
+    }
+
+    public boolean isPasswordValid(){
+        return !this.password.isBlank();
+    }
+}
