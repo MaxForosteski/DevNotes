@@ -17,7 +17,7 @@ import java.util.List;
 @Data
 @Entity
 @Table(name = "USER")
-public class User {
+public class UserJpaEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,7 +33,10 @@ public class User {
     @Column(name = "PASSWORD", nullable = false)
     private String password;
 
+    @Column(name = "ISACTIVE")
+    private Boolean isActive;
+
     @OneToMany(mappedBy = "author", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<Note> notes = new ArrayList<>();
+    private List<NoteJpaEntity> notes = new ArrayList<>();
 
 }
